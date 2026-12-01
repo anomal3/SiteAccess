@@ -1,0 +1,242 @@
+﻿<Window x:Class="SiteWidget.SettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Мониторинг сайтов: настройки"
+        Width="1060" Height="700" MinWidth="920" MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource WindowFallback}"
+        Foreground="{DynamicResource Fg}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13"
+        UseLayoutRounding="True">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Controls.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+
+            <Style x:Key="Hint" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource FgDim}"/>
+                <Setter Property="TextWrapping" Value="Wrap"/>
+                <Setter Property="FontSize" Value="12.5"/>
+                <Setter Property="LineHeight" Value="18"/>
+            </Style>
+            <Style x:Key="Row" TargetType="FrameworkElement">
+                <Setter Property="Margin" Value="0,0,0,10"/>
+            </Style>
+            <Style x:Key="Section" TargetType="TextBlock">
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="FontSize" Value="15"/>
+                <Setter Property="Margin" Value="0,0,0,10"/>
+            </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TabControl Grid.Row="0" Padding="14">
+
+            <!-- ============ САЙТЫ И ПОРТЫ ============ -->
+            <TabItem Header="Сайты и порты">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Style="{StaticResource Hint}" Margin="0,0,0,10"
+                               Text="Сайт (http): укажите адрес. Если на одном IP несколько сайтов, впишите IP: проверка пойдёт именно на него, а имя сайта уйдёт в заголовок Host. Порт (tcp): IP или хост и номер порта. Двойной клик по ячейке — править."/>
+
+                    <DataGrid x:Name="TargetsGrid" Grid.Row="1" AutoGenerateColumns="False"
+                              CanUserAddRows="False" CanUserDeleteRows="False" CanUserReorderColumns="False"
+                              SelectionMode="Single" HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal" RowHeight="32"
+                              MinRowHeight="32" VerticalContentAlignment="Center">
+                        <DataGrid.Columns>
+                            <DataGridCheckBoxColumn HeaderStyle="{StaticResource HeaderCenter}" Header="Вкл" Width="48"
+                                ElementStyle="{StaticResource CellCheck}" EditingElementStyle="{StaticResource CellCheck}"
+                                Binding="{Binding Enabled, UpdateSourceTrigger=PropertyChanged}"/>
+                            <DataGridTextColumn Header="Название" Width="170"
+                                ElementStyle="{StaticResource CellText}" EditingElementStyle="{StaticResource CellEdit}"
+                                Binding="{Binding Name, UpdateSourceTrigger=LostFocus}"/>
+                            <DataGridTextColumn Header="Тип" Width="58" IsReadOnly="True"
+                                ElementStyle="{StaticResource CellTextDim}"
+                                Binding="{Binding Type}"/>
+                            <DataGridTextColumn Header="URL" Width="*" MinWidth="200"
+                                ElementStyle="{StaticResource CellText}" EditingElementStyle="{StaticResource CellEdit}"
+                                Binding="{Binding Url, UpdateSourceTrigger=LostFocus}"/>
+                            <DataGridTextColumn Header="IP / хост" Width="140"
+                                ElementStyle="{StaticResource CellText}" EditingElementStyle="{StaticResource CellEdit}"
+                                Binding="{Binding Ip, UpdateSourceTrigger=LostFocus}"/>
+                            <DataGridTextColumn Header="Порт" Width="66"
+                                ElementStyle="{StaticResource CellText}" EditingElementStyle="{StaticResource CellEdit}"
+                                Binding="{Binding Port, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"/>
+                            <DataGridCheckBoxColumn HeaderStyle="{StaticResource HeaderCenter}" Width="84"
+                                ElementStyle="{StaticResource CellCheck}" EditingElementStyle="{StaticResource CellCheck}"
+                                Binding="{Binding ShowInStrip, UpdateSourceTrigger=PropertyChanged}">
+                                <DataGridCheckBoxColumn.Header>
+                                    <TextBlock Text="В полосе" ToolTip="Показывать в полосе на панели задач (упавшая цель показывается всегда)"/>
+                                </DataGridCheckBoxColumn.Header>
+                            </DataGridCheckBoxColumn>
+                            <DataGridCheckBoxColumn HeaderStyle="{StaticResource HeaderCenter}" Width="68"
+                                ElementStyle="{StaticResource CellCheck}" EditingElementStyle="{StaticResource CellCheck}"
+                                Binding="{Binding Alert, UpdateSourceTrigger=PropertyChanged}">
+                                <DataGridCheckBoxColumn.Header>
+                                    <TextBlock Text="Алерт" ToolTip="Присылать уведомление, если цель перестала отвечать"/>
+                                </DataGridCheckBoxColumn.Header>
+                            </DataGridCheckBoxColumn>
+                            <DataGridCheckBoxColumn HeaderStyle="{StaticResource HeaderCenter}" Width="78"
+                                ElementStyle="{StaticResource CellCheck}" EditingElementStyle="{StaticResource CellCheck}"
+                                Binding="{Binding IgnoreTls, UpdateSourceTrigger=PropertyChanged}">
+                                <DataGridCheckBoxColumn.Header>
+                                    <TextBlock Text="Без TLS" ToolTip="Не проверять сертификат (например, самоподписанный)"/>
+                                </DataGridCheckBoxColumn.Header>
+                            </DataGridCheckBoxColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Content="+ Сайт" Click="OnAddSite" Margin="0,0,8,0"/>
+                        <Button Content="+ Порт (TCP)" Click="OnAddPort" Margin="0,0,8,0"/>
+                        <Button Content="Дублировать" Click="OnDuplicate" Margin="0,0,8,0"/>
+                        <Button Content="Удалить" Click="OnDelete" Margin="0,0,24,0"/>
+                        <Button Content="↑" Click="OnUp" MinWidth="40" Margin="0,0,8,0"/>
+                        <Button Content="↓" Click="OnDown" MinWidth="40"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- ============ ОБЩИЕ ============ -->
+            <TabItem Header="Общие">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel MaxWidth="640" HorizontalAlignment="Left">
+
+                        <TextBlock Text="Запуск" Style="{StaticResource Section}" Margin="0,0,0,10"/>
+                        <CheckBox x:Name="AutostartCheck" Content="Запускать вместе с Windows" Margin="0,0,0,4"/>
+                        <TextBlock x:Name="AutostartInfo" Style="{StaticResource Hint}" Margin="28,0,0,18"/>
+
+                        <TextBlock Text="Проверки" Style="{StaticResource Section}" Margin="0,0,0,10"/>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="90"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="Интервал проверки, сек" VerticalAlignment="Center"/>
+                            <TextBox x:Name="IntervalBox" Grid.Column="1"/>
+                            <TextBlock Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center" Style="{StaticResource Hint}" Text="от 3 до 3600"/>
+                        </Grid>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="90"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="Таймаут одной проверки, сек" VerticalAlignment="Center"/>
+                            <TextBox x:Name="TimeoutBox" Grid.Column="1"/>
+                            <TextBlock Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center" Style="{StaticResource Hint}" Text="от 1 до 60"/>
+                        </Grid>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="90"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="Считать медленным от, мс" VerticalAlignment="Center"/>
+                            <TextBox x:Name="SlowBox" Grid.Column="1"/>
+                            <TextBlock Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center" Style="{StaticResource Hint}" Text="жёлтый цвет вместо зелёного"/>
+                        </Grid>
+
+                        <TextBlock Text="Панель задач" Style="{StaticResource Section}" Margin="0,16,0,10"/>
+                        <CheckBox x:Name="StripCheck" Content="Показывать полосу на панели задач" Margin="0,0,0,10"/>
+                        <StackPanel Orientation="Horizontal" Style="{StaticResource Row}">
+                            <TextBlock Text="Положение" Width="250" VerticalAlignment="Center"/>
+                            <RadioButton x:Name="AnchorLeft" Content="Слева, у края панели" Margin="0,0,20,0" GroupName="anchor"/>
+                            <RadioButton x:Name="AnchorTray" Content="Рядом с треем" GroupName="anchor"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Style="{StaticResource Row}">
+                            <TextBlock Text="Строк в полосе" Width="250" VerticalAlignment="Center"/>
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="Rows0" Content="Авто" GroupName="rows" Margin="0,0,20,0"/>
+                                <RadioButton x:Name="Rows1" Content="1" GroupName="rows" Margin="0,0,20,0"/>
+                                <RadioButton x:Name="Rows2" Content="2" GroupName="rows" Margin="0,0,20,0"/>
+                                <RadioButton x:Name="Rows3" Content="3" GroupName="rows"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <TextBlock Text="Редактор файла настроек" Style="{StaticResource Section}" Margin="0,16,0,10"/>
+                        <Grid Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                            <TextBox x:Name="EditorBox" TextChanged="OnEditorChanged"/>
+                            <Button Grid.Column="1" Content="Обзор…" Margin="8,0,0,0" Click="OnBrowseEditor"/>
+                        </Grid>
+                        <TextBlock x:Name="EditorInfo" Style="{StaticResource Hint}" Margin="0,0,0,10"/>
+                        <StackPanel Orientation="Horizontal">
+                            <Button Content="Открыть monitors.json в редакторе" Click="OnOpenFile" Margin="0,0,8,0"/>
+                            <Button Content="Открыть папку" Click="OnOpenFolder"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ============ ЗНАЧОК В ТРЕЕ ============ -->
+            <TabItem Header="Значок в трее">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Style="{StaticResource Hint}" Margin="0,0,0,10"
+                               Text="Выбранный значок сразу показывается в трее для предпросмотра. Чтобы оставить его, нажмите «Применить». Слева направо: норма, медленно, сбой, сбой с красным значком тревоги «!»."/>
+                    <ListBox x:Name="IconList" Grid.Row="1" SelectionChanged="OnIconSelected"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" Margin="4,4">
+                                    <Image Source="{Binding Preview}" Width="176" Height="44"
+                                           RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold"
+                                               VerticalAlignment="Center" Margin="16,0,0,0"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Grid>
+            </TabItem>
+
+            <!-- ============ УВЕДОМЛЕНИЯ ============ -->
+            <TabItem Header="Уведомления">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel MaxWidth="640" HorizontalAlignment="Left">
+                        <CheckBox x:Name="AlertsEnabled" Content="Включить уведомления о сбоях" FontWeight="SemiBold" Margin="0,0,0,10"/>
+
+                        <StackPanel x:Name="AlertOptions" Margin="24,0,0,0">
+                            <CheckBox x:Name="AlertToast" Content="Всплывающее уведомление Windows" Margin="0,0,0,10"/>
+                            <CheckBox x:Name="AlertSound" Content="Звук" Margin="0,0,0,10"/>
+                            <CheckBox x:Name="AlertBlink" Content="Мигание значка в трее, пока я не посмотрел (клик по значку или по полосе)" Margin="0,0,0,10"/>
+                            <CheckBox x:Name="AlertRecovery" Content="Сообщить, когда сайт снова заработал" Margin="0,0,0,10"/>
+
+                            <Grid Style="{StaticResource Row}" Margin="0,8,0,10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="320"/><ColumnDefinition Width="70"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="Тревога после неудачных проверок подряд" VerticalAlignment="Center"/>
+                                <TextBox x:Name="FailBox" Grid.Column="1"/>
+                                <TextBlock Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center" Style="{StaticResource Hint}" Text="2 — не поднимать тревогу из-за одного сбоя"/>
+                            </Grid>
+                            <Grid Style="{StaticResource Row}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="320"/><ColumnDefinition Width="70"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="Напоминать каждые, мин" VerticalAlignment="Center"/>
+                                <TextBox x:Name="RepeatBox" Grid.Column="1"/>
+                                <TextBlock Grid.Column="2" Margin="12,0,0,0" VerticalAlignment="Center" Style="{StaticResource Hint}" Text="0 — не напоминать"/>
+                            </Grid>
+                            <Button Content="Проверить уведомление" HorizontalAlignment="Left" Click="OnTestAlert" Margin="0,6,0,0"/>
+                        </StackPanel>
+
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,24,0,0"
+                                   Text="Каким целям слать тревогу, выбирается на вкладке «Сайты и порты», колонка «Алерт». Упавшая цель всегда показывается в полосе на панели задач, даже если для неё снята галочка «В полосе»."/>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+        </TabControl>
+
+        <!-- ============ Кнопки ============ -->
+        <DockPanel Grid.Row="1" Margin="0,14,0,0" LastChildFill="False">
+            <TextBlock x:Name="StatusText" DockPanel.Dock="Left" VerticalAlignment="Center" Style="{StaticResource Hint}"/>
+            <Button DockPanel.Dock="Right" Content="Закрыть" Click="OnClose" IsCancel="True" Margin="8,0,0,0"/>
+            <Button DockPanel.Dock="Right" Content="Применить" Click="OnApply" Margin="8,0,0,0"/>
+            <Button DockPanel.Dock="Right" Content="Сохранить и закрыть" Click="OnSaveClose" IsDefault="True"/>
+        </DockPanel>
+    </Grid>
+</Window>
+

@@ -1,0 +1,52 @@
+<UserControl x:Class="SiteWidget.StripView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="11"
+             UseLayoutRounding="True" SnapsToDevicePixels="True"
+             Cursor="Hand">
+
+    <!-- Фон почти прозрачный (alpha=1), но не нулевой: иначе слой не ловит клики мыши -->
+    <Border x:Name="Root" Padding="8,2" CornerRadius="6">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="Background" Value="#01000000"/>
+                <Style.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource TbHover}"/>
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
+
+        <ItemsControl x:Name="Items" VerticalAlignment="Center" Focusable="False">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <!-- Колонками сверху вниз: высота панели = число строк × высота строки, ставится из кода -->
+                    <WrapPanel Orientation="Vertical" Initialized="OnPanelInitialized"/>
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,12,0" VerticalAlignment="Center">
+                        <Ellipse Width="6" Height="6" Margin="0,1,5,0" Fill="{Binding StatusBrush}"/>
+                        <TextBlock Text="{Binding Name}" MaxWidth="86" TextTrimming="CharacterEllipsis"
+                                   Foreground="{DynamicResource TbFg}"/>
+                        <TextBlock Text="{Binding StripValue}" Margin="5,0,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{DynamicResource TbFgDim}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsDown}" Value="True">
+                                            <Setter Property="Foreground" Value="{Binding StatusBrush}"/>
+                                            <Setter Property="FontWeight" Value="SemiBold"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Border>
+</UserControl>

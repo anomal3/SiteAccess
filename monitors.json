@@ -1,0 +1,23 @@
+﻿{
+  "intervalSeconds": 10,
+  "timeoutSeconds": 8,
+  "slowMs": 1500,
+  "maxParallel": 4,
+  "stripRows": 0,
+  "trayIcon": "dot",
+  "alerts": {
+    "enabled": true,
+    "toast": true,
+    "sound": true,
+    "blink": true,
+    "onRecovery": true,
+    "failuresBeforeAlert": 2,
+    "repeatMinutes": 0
+  },
+  "targets": [
+    { "name": "Google", "url": "https://google.com" },
+    { "name": "Habr",   "url": "https://habr.ru" },
+    { "name": "Google :443", "type": "tcp", "ip": "google.com", "port": 443 },
+    { "name": "Habr :443",   "type": "tcp", "ip": "habr.ru",      "port": 443 }
+  ]
+}
