@@ -8,3 +8,5 @@ publish/
 *.bak
 *.log
 state.json
+installer/redist/
+installer/output/
